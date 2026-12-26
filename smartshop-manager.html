@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#176b50">
+<title>SmartShop Manager</title>
+<style>
+:root{--green:#176b50;--mint:#e9f5ef;--ink:#17231e;--muted:#718078;--line:#e6ece8;--bg:#f6f8f6}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink)}
+.app{max-width:480px;margin:auto;min-height:100vh;background:#fff;box-shadow:0 0 30px #102a1a0d;padding-bottom:88px}
+header{background:var(--green);color:#fff;padding:24px 20px 28px;border-radius:0 0 24px 24px}
+.top{display:flex;align-items:center;justify-content:space-between}.brand{font-size:19px;font-weight:750;letter-spacing:-.4px}.avatar{width:38px;height:38px;border-radius:50%;background:#ffffff25;display:grid;place-items:center;font-weight:700}
+.hello{margin-top:23px;font-size:13px;color:#d8eee4}.shop{font-size:23px;font-weight:750;margin-top:2px}.date{font-size:12px;color:#d8eee4;margin-top:5px}
+main{padding:20px}.section-head{display:flex;justify-content:space-between;align-items:center;margin:3px 0 12px}.section-head h2{font-size:16px;margin:0}.link{color:var(--green);font-size:12px;font-weight:650}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:11px}.stat{border:1px solid var(--line);border-radius:16px;padding:15px;background:#fff}.stat .label{font-size:12px;color:var(--muted)}.stat .value{font-size:23px;font-weight:750;margin-top:7px;letter-spacing:-.5px}.stat .hint{font-size:11px;color:var(--muted);margin-top:3px}.stat.green{background:var(--mint);border-color:var(--mint)}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:20px 0 23px}.action{border:0;border-radius:14px;padding:14px 12px;text-align:left;background:#f1f6f3;color:var(--green);font-weight:700;font-size:13px;cursor:pointer}.action span{display:block;font-size:20px;margin-bottom:7px}
+.order-list{border:1px solid var(--line);border-radius:16px;overflow:hidden}.order{padding:13px 14px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line)}.order:last-child{border:0}.customer{font-weight:650;font-size:13px}.detail{font-size:11px;color:var(--muted);margin-top:3px}.right{text-align:right;font-weight:700;font-size:13px}.status{display:inline-block;margin-top:4px;font-size:10px;padding:3px 8px;border-radius:20px;background:#fff3db;color:#986414}.paid{background:#e8f5ed;color:#237248}
+.empty{padding:24px;text-align:center;color:var(--muted);font-size:13px}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(480px,100%);display:flex;justify-content:space-around;background:#fff;border-top:1px solid var(--line);padding:10px 4px calc(10px + env(safe-area-inset-bottom));z-index:5}
+nav button{border:0;background:none;color:#7b8981;font-size:10px;display:grid;gap:3px;justify-items:center;min-width:58px;cursor:pointer}nav button b{font-size:19px;font-weight:500}nav button.active{color:var(--green);font-weight:700}
+.modal-back{display:none;position:fixed;inset:0;background:#10201888;z-index:10;align-items:flex-end;justify-content:center}.modal{background:#fff;width:min(480px,100%);padding:22px;border-radius:22px 22px 0 0}.modal h2{margin:0 0 16px;font-size:19px}.field{margin:12px 0}.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}.field input,.field select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff}.buttons{display:flex;gap:10px;margin-top:18px}.buttons button{flex:1;padding:13px;border-radius:11px;border:0;font-weight:700;cursor:pointer}.cancel{background:#f0f3f1;color:#526158}.save{background:var(--green);color:#fff}
+.toast{position:fixed;bottom:85px;left:50%;transform:translateX(-50%);background:#17231e;color:#fff;padding:10px 15px;border-radius:30px;font-size:12px;display:none;z-index:20;white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <div class="top"><div class="brand">SmartShop Manager</div><div class="avatar">S</div></div>
+ <div class="hello">WELCOME BACK</div><div class="shop" id="shopName">My Business</div>
+ <div class="date" id="today"></div>
+</header>
+<main>
+ <div class="section-head"><h2>Business overview</h2><span class="link">Today</span></div>
+ <section class="stats">
+  <div class="stat green"><div class="label">Today's sales</div><div class="value" id="sales">₹0</div><div class="hint">From recorded orders</div></div>
+  <div class="stat"><div class="label">Total orders</div><div class="value" id="orderCount">0</div><div class="hint">Orders recorded</div></div>
+  <div class="stat"><div class="label">Pending payments</div><div class="value" id="pending">₹0</div><div class="hint">Payment to collect</div></div>
+  <div class="stat"><div class="label">Customers</div><div class="value" id="customerCount">0</div><div class="hint">Unique customers</div></div>
+ </section>
+ <div class="actions">
+  <button class="action" onclick="openModal()"><span>＋</span>Add new order</button>
+  <button class="action" onclick="showToast('Product management is coming next.')"><span>▦</span>Manage products</button>
+ </div>
+ <div class="section-head"><h2>Recent orders</h2><span class="link" onclick="showToast('Showing your latest orders')">View all</span></div>
+ <section class="order-list" id="orders"><div class="empty">No orders yet. Add your first order to get started.</div></section>
+</main>
+<nav>
+ <button class="active" onclick="navTap(this,'Dashboard')"><b>⌂</b>Home</button>
+ <button onclick="navTap(this,'Orders')"><b>▤</b>Orders</button>
+ <button onclick="openModal()"><b>＋</b>Add</button>
+ <button onclick="navTap(this,'Customers')"><b>♙</b>Customers</button>
+ <button onclick="navTap(this,'Settings')"><b>⚙</b>Settings</button>
+</nav>
+</div>
+<div class="modal-back" id="modal" onclick="if(event.target===this)closeModal()">
+ <div class="modal">
+  <h2>Add a new order</h2>
+  <div class="field"><label>Customer name</label><input id="customer" placeholder="e.g. Rahul Sharma"></div>
+  <div class="field"><label>Order amount (₹)</label><input id="amount" type="number" min="1" placeholder="e.g. 500"></div>
+  <div class="field"><label>Payment status</label><select id="payment"><option value="Pending">Pending</option><option value="Paid">Paid</option></select></div>
+  <div class="buttons"><button class="cancel" onclick="closeModal()">Cancel</button><button class="save" onclick="saveOrder()">Save order</button></div>
+ </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const KEY='smartshop_orders_v1';
+let orders=JSON.parse(localStorage.getItem(KEY)||'[]');
+const money=n=>'₹'+Number(n).toLocaleString('en-IN',{maximumFractionDigits:0});
+document.getElementById('today').textContent=new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+function render(){
+ const today=new Date().toDateString();
+ const todays=orders.filter(o=>new Date(o.created).toDateString()===today);
+ document.getElementById('sales').textContent=money(todays.reduce((s,o)=>s+o.amount,0));
+ document.getElementById('orderCount').textContent=orders.length;
+ document.getElementById('pending').textContent=money(orders.filter(o=>o.payment==='Pending').reduce((s,o)=>s+o.amount,0));
+ document.getElementById('customerCount').textContent=new Set(orders.map(o=>o.customer.toLowerCase())).size;
+ const el=document.getElementById('orders');
+ if(!orders.length){el.innerHTML='<div class="empty">No orders yet. Add your first order to get started.</div>';return}
+ el.innerHTML=orders.slice(0,6).map(o=>`<div class="order"><div><div class="customer">${escapeHtml(o.customer)}</div><div class="detail">${new Date(o.created).toLocaleDateString('en-IN')} · Order</div></div><div class="right">${money(o.amount)}<br><span class="status ${o.payment==='Paid'?'paid':''}">${o.payment}</span></div></div>`).join('');
+}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function openModal(){document.getElementById('modal').style.display='flex';setTimeout(()=>document.getElementById('customer').focus(),100)}
+function closeModal(){document.getElementById('modal').style.display='none'}
+function saveOrder(){
+ const customer=document.getElementById('customer').value.trim(),amount=Number(document.getElementById('amount').value),payment=document.getElementById('payment').value;
+ if(!customer||!Number.isFinite(amount)||amount<=0){showToast('Enter a customer name and valid amount.');return}
+ orders.unshift({customer,amount,payment,created:new Date().toISOString()});
+ localStorage.setItem(KEY,JSON.stringify(orders));render();closeModal();
+ document.getElementById('customer').value='';document.getElementById('amount').value='';document.getElementById('payment').value='Pending';
+ showToast('Order saved on this device.');
+}
+let toastTimer;function showToast(s){const t=document.getElementById('toast');t.textContent=s;t.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.style.display='none',2300)}
+function navTap(btn,name){document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');if(name!=='Dashboard')showToast(name+' screen is coming next.')}
+render();
+</script>
+</body>
+</html>
